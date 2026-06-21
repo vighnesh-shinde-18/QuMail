@@ -1,6 +1,9 @@
 import sys
+import os
 import logging
-sys.path.append('d:\\QuMail\\backend')
+
+os.environ["QUMAIL_DEV_MODE"] = "1"
+sys.path.append(os.path.join(os.getcwd(), 'backend'))
 
 logging.basicConfig(level=logging.INFO)
 

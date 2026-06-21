@@ -1,4 +1,3 @@
-import base64
 import logging
 from datetime import datetime, timezone
 
@@ -10,11 +9,6 @@ logger = logging.getLogger(__name__)
 
 
 def detect_provider(email: str) -> str:
-    email_lower = email.lower()
-    if "@yahoo" in email_lower or "@ymail" in email_lower:
-        return "yahoo"
-    elif "@gmail" in email_lower or "@googlemail" in email_lower:
-        return "gmail"
     return "gmail"
 
 
@@ -56,10 +50,7 @@ async def get_valid_token(email: str, force_refresh: bool = False) -> str:
 
 
 async def refresh_oauth_token(refresh_token: str, provider: str = "gmail") -> dict:
-    if provider == "yahoo":
-        return await _refresh_yahoo_token(refresh_token)
-    else:
-        return await _refresh_gmail_token(refresh_token)
+    return await _refresh_gmail_token(refresh_token)
 
 
 async def _refresh_gmail_token(refresh_token: str) -> dict:
@@ -81,35 +72,8 @@ async def _refresh_gmail_token(refresh_token: str) -> dict:
         return response.json()
 
 
-async def _refresh_yahoo_token(refresh_token: str) -> dict:
-    credentials = base64.b64encode(
-        f"{settings.yahoo_client_id}:{settings.yahoo_client_secret}".encode()
-    ).decode()
-    
-    async with httpx.AsyncClient() as client:
-        response = await client.post(
-            "https://api.login.yahoo.com/oauth2/get_token",
-            headers={
-                "Authorization": f"Basic {credentials}",
-                "Content-Type": "application/x-www-form-urlencoded",
-            },
-            data={
-                "grant_type": "refresh_token",
-                "refresh_token": refresh_token,
-            },
-        )
-        
-        if response.status_code != 200:
-            logger.error("Yahoo token refresh failed: %s", response.text)
-            raise ValueError("Failed to refresh Yahoo OAuth token. Please re-authenticate.")
-        
-        return response.json()
-
 
 async def revoke_oauth_token(token: str, provider: str = "gmail") -> bool:
-    if provider == "yahoo":
-        return True
-    
     async with httpx.AsyncClient() as client:
         response = await client.post(
             "https://oauth2.googleapis.com/revoke",

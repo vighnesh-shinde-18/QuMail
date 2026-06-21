@@ -4,9 +4,11 @@ import threading
 import sys
 import traceback
 import time
+import os
 from urllib.request import urlopen
 
-sys.path.append("d:\\QuMail\\backend")
+os.environ["QUMAIL_DEV_MODE"] = "1"
+sys.path.append(os.path.join(os.getcwd(), 'backend'))
 
 from main import app
 
