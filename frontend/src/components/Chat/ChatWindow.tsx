@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Send, Lock } from 'lucide-react'
 import { getMessages, sendMessage, getSession } from '../../api/chat'
 import type { ChatMessage, ChatSession } from '../../types/chat'
-
+import { SECURITY_LEVELS } from '../../types/email'
 import { useToast } from '../Toast/Toast'
 import './ChatWindow.css'
 
@@ -33,7 +33,7 @@ export default function ChatWindow({ sessionId }: Props) {
         try {
             const [sess, msgs] = await Promise.all([
                 getSession(sessionId),
-                getMessages(sessionId)
+                getMessages(sessionId),
             ])
             setSession(sess)
             setMessages(msgs)
@@ -45,7 +45,6 @@ export default function ChatWindow({ sessionId }: Props) {
     async function loadMessages() {
         try {
             const msgs = await getMessages(sessionId)
-            // Simple replacement for now, could act smarter with diffs
             setMessages(msgs)
         } catch (error) {
             console.error('Failed to poll messages', error)
@@ -59,7 +58,7 @@ export default function ChatWindow({ sessionId }: Props) {
         try {
             const newMsg = await sendMessage(sessionId, {
                 content: input,
-                security_level: securityLevel
+                security_level: securityLevel,
             })
             setMessages(prev => [...prev, newMsg])
             setInput('')
@@ -74,21 +73,39 @@ export default function ChatWindow({ sessionId }: Props) {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
     }
 
+    const sessionSecurity = SECURITY_LEVELS[session?.security_level ?? securityLevel]
+
     return (
         <div className="chat-window">
             <div className="chat-header">
                 <div className="chat-header-info">
                     <h3>{session?.peer_id || 'Loading...'}</h3>
-                    {session && (
-                        <div className="chat-security-badge">
-                            <Lock size={12} />
-                            <span>Encrypted</span>
-                        </div>
-                    )}
+                    <p className="chat-header-subtitle">
+                        {session
+                            ? `Secure session opened ${new Date(session.created_at).toLocaleString()}`
+                            : 'Loading secure session metadata'}
+                    </p>
                 </div>
+                {session && (
+                    <div className="chat-security-badge">
+                        <Lock size={12} />
+                        <span>{sessionSecurity.name}</span>
+                    </div>
+                )}
+            </div>
+
+            <div className="chat-thread-label">
+                <span>Protected thread</span>
+                <strong>{messages.length} {messages.length === 1 ? 'message' : 'messages'}</strong>
+                <p>Messages are rendered with their selected encryption level.</p>
             </div>
 
             <div className="chat-messages">
+                {messages.length === 0 && (
+                    <div className="chat-messages-empty">
+                        No messages yet. Send the first secure note to open this thread.
+                    </div>
+                )}
                 {messages.map(msg => (
                     <div
                         key={msg.id}
@@ -98,7 +115,9 @@ export default function ChatWindow({ sessionId }: Props) {
                             {msg.content}
                         </div>
                         <div className="message-meta">
-                            <span className="security-dot level-2" title={`Level ${msg.security_level}`}></span>
+                            <span className="message-level" title={`Level ${msg.security_level}`}>
+                                L{msg.security_level}
+                            </span>
                             <span className="time">
                                 {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
@@ -110,11 +129,11 @@ export default function ChatWindow({ sessionId }: Props) {
 
             <div className="chat-input-area">
                 <div className="chat-toolbar">
-                    <span className="security-label">Security:</span>
+                    <span className="security-label">Send with</span>
                     <div className="mini-selector">
                         <select
                             value={securityLevel}
-                            onChange={(e) => setSecurityLevel(Number(e.target.value) as any)}
+                            onChange={(e) => setSecurityLevel(Number(e.target.value) as 1 | 2 | 3 | 4)}
                         >
                             <option value="1">OTP (L1)</option>
                             <option value="2">AES (L2)</option>

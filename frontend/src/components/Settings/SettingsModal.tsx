@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { X, Moon, Sun, Shield, User } from 'lucide-react'
 import { getSettings, updateSettings } from '../../api/settings'
+import { getAuthStatus } from '../../api/auth'
 import { useToast } from '../Toast/Toast'
 import DiagnosticsPanel from '../Security/DiagnosticsPanel'
 import './SettingsModal.css'
@@ -14,6 +15,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     const { addToast } = useToast()
     const [theme, setTheme] = useState<'light' | 'dark'>('dark')
     const [securityLevel, setSecurityLevel] = useState<number>(2)
+    const [account, setAccount] = useState<{ email: string; provider: string; connected_at: string } | null>(null)
 
     useEffect(() => {
         if (isOpen) {
@@ -23,21 +25,20 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
     async function loadSettings() {
         try {
-            const settings = await getSettings()
-            // Ensure values are valid or fallback
+            const [settings, authStatus] = await Promise.all([getSettings(), getAuthStatus()])
             setTheme(settings.theme === 'light' ? 'light' : 'dark')
             setSecurityLevel(settings.security_level || 2)
+            setAccount(authStatus.accounts[0] || null)
         } catch (error) {
             console.error('Failed to load settings:', error)
-            // Silent error or toast?
         }
     }
 
     async function handleThemeChange(newTheme: 'light' | 'dark') {
         const oldTheme = theme
-        setTheme(newTheme) // Optimistic update
+        setTheme(newTheme)
         updateBodyClass(newTheme)
-        localStorage.setItem('qumail_theme', newTheme) // Persist to localStorage
+        localStorage.setItem('qumail_theme', newTheme)
 
         try {
             await updateSettings({ theme: newTheme, security_level: securityLevel })
@@ -52,20 +53,19 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     }
 
     async function handleSecurityLevelChange(level: number) {
-        setSecurityLevel(level) // Optimistic
+        setSecurityLevel(level)
 
         try {
             await updateSettings({ theme, security_level: level })
         } catch (error) {
             console.error('Failed to save security level:', error)
-            // Revert? simpler to just toast error
             addToast('Failed to save security level', 'error')
         }
     }
 
-    function updateBodyClass(theme: string) {
+    function updateBodyClass(selectedTheme: string) {
         document.body.classList.remove('theme-light', 'theme-dark')
-        document.body.classList.add(`theme-${theme}`)
+        document.body.classList.add(`theme-${selectedTheme}`)
     }
 
     if (!isOpen) return null
@@ -84,12 +84,19 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     <section className="settings-section">
                         <h3><User size={18} /> Account</h3>
                         <div className="settings-item">
-                            <label>Current Account</label>
+                            <label>Current account</label>
                             <div className="account-info">
-                                <span className="email-badge">user@gmail.com</span>
-                                <span className="provider-badge">Gmail (OAuth)</span>
+                                <span className="email-badge">{account?.email || 'Not connected'}</span>
+                                <span className="provider-badge">
+                                    {account ? `${account.provider} OAuth` : 'No provider'}
+                                </span>
                             </div>
                         </div>
+                        {account && (
+                            <div className="account-meta">
+                                Connected {new Date(account.connected_at).toLocaleString()}
+                            </div>
+                        )}
                     </section>
 
                     <section className="settings-section">
@@ -116,7 +123,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     <section className="settings-section">
                         <h3><Shield size={18} /> Security</h3>
                         <div className="settings-item">
-                            <label>Default Security Level</label>
+                            <label>Default security level</label>
                             <select
                                 className="security-select"
                                 value={securityLevel}

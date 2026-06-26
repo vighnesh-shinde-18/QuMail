@@ -11,10 +11,14 @@ export default function Sidebar() {
         <aside className="sidebar">
             <div className="sidebar-header">
                 <div className="logo">
-                    <Shield className="logo-icon" />
-                    <span className="logo-text">QuMail</span>
+                    <div className="logo-mark">
+                        <Shield className="logo-icon" />
+                    </div>
+                    <div className="logo-copy">
+                        <span className="logo-badge">Secure mail cockpit</span>
+                        <span className="logo-text">QuMail</span>
+                    </div>
                 </div>
-                <span className="logo-badge">Quantum Secure</span>
             </div>
 
             <button
@@ -22,10 +26,11 @@ export default function Sidebar() {
                 onClick={() => navigate('/compose')}
             >
                 <PenSquare size={18} />
-                <span>Compose</span>
+                <span>New Secure Message</span>
             </button>
 
             <nav className="sidebar-nav">
+                <span className="sidebar-section-label">Workspace</span>
                 <NavLink to="/inbox" className="nav-item">
                     <Inbox size={18} />
                     <span>Inbox</span>
@@ -48,12 +53,17 @@ export default function Sidebar() {
                 <div className="security-status">
                     <div className="status-header">
                         <Shield size={16} />
-                        <span>Key Manager</span>
+                        <span>Key Fabric</span>
                     </div>
                     <div className={`status-indicator ${status?.km_connected ? 'connected' : 'disconnected'}`}>
                         <span className="status-dot"></span>
                         <span>{status?.km_connected ? 'Connected' : 'Disconnected'}</span>
                     </div>
+                    <p className="status-caption">
+                        {status?.km_connected
+                            ? 'Protected delivery lanes are ready for secure mail and chat.'
+                            : 'Reconnect the key manager to restore advanced protection levels.'}
+                    </p>
                     {status?.km_connected && (
                         <div className="key-stats">
                             <div className="stat">
@@ -65,6 +75,10 @@ export default function Sidebar() {
                             <div className="stat">
                                 <span className="stat-label">AES Keys</span>
                                 <span className="stat-value">{status.available_key_material.aes_keys}</span>
+                            </div>
+                            <div className="stat">
+                                <span className="stat-label">PQC Keys</span>
+                                <span className="stat-value">{status.available_key_material.pqc_keys}</span>
                             </div>
                         </div>
                     )}

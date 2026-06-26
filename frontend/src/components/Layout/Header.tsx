@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { RefreshCw, Settings, LogOut } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
+import { useSecurityStatus } from '../../hooks/useSecurityStatus'
 import './Header.css'
 
 interface HeaderProps {
@@ -11,15 +12,57 @@ interface HeaderProps {
 export default function Header({ onSettingsClick, onRefresh }: HeaderProps) {
     const location = useLocation()
     const { accounts } = useAuth()
+    const { status } = useSecurityStatus()
 
-    const getTitle = () => {
+    const getPageDetails = () => {
         const path = location.pathname
-        if (path.startsWith('/inbox')) return 'Inbox'
-        if (path.startsWith('/sent')) return 'Sent'
-        if (path.startsWith('/drafts')) return 'Drafts'
-        if (path.startsWith('/compose')) return 'Compose'
-        if (path.startsWith('/email')) return 'Email'
-        return 'QuMail'
+        if (path.startsWith('/inbox')) {
+            return {
+                eyebrow: 'Mailbox',
+                title: 'Inbox',
+                subtitle: 'Newest protected conversations and received messages.',
+            }
+        }
+        if (path.startsWith('/sent')) {
+            return {
+                eyebrow: 'Mailbox',
+                title: 'Sent',
+                subtitle: 'Delivery history for encrypted and routed outbound mail.',
+            }
+        }
+        if (path.startsWith('/drafts')) {
+            return {
+                eyebrow: 'Mailbox',
+                title: 'Drafts',
+                subtitle: 'Unfinished protected messages waiting for review.',
+            }
+        }
+        if (path.startsWith('/compose')) {
+            return {
+                eyebrow: 'Workspace',
+                title: 'Compose',
+                subtitle: 'Prepare a secure message with the right protection level.',
+            }
+        }
+        if (path.startsWith('/email')) {
+            return {
+                eyebrow: 'Message',
+                title: 'Email Viewer',
+                subtitle: 'Inspect metadata, trust level, and protected content.',
+            }
+        }
+        if (path.startsWith('/chat')) {
+            return {
+                eyebrow: 'Workspace',
+                title: 'Secure Chat',
+                subtitle: 'Low-latency encrypted conversations with selectable security tiers.',
+            }
+        }
+        return {
+            eyebrow: 'Workspace',
+            title: 'QuMail',
+            subtitle: 'Quantum-secure communication control surface.',
+        }
     }
 
     const handleRefresh = () => {
@@ -36,9 +79,21 @@ export default function Header({ onSettingsClick, onRefresh }: HeaderProps) {
         window.location.reload()
     }
 
+    const page = getPageDetails()
+    const account = accounts[0]
+
     return (
         <header className="header">
-            <h1 className="header-title">{getTitle()}</h1>
+            <div className="header-copy">
+                <span className="header-eyebrow">{page.eyebrow}</span>
+                <div className="header-title-row">
+                    <h1 className="header-title">{page.title}</h1>
+                    <span className={`header-status-pill ${status?.km_connected ? 'online' : 'offline'}`}>
+                        {status?.km_connected ? 'Key fabric online' : 'Key fabric offline'}
+                    </span>
+                </div>
+                <p className="header-subtitle">{page.subtitle}</p>
+            </div>
 
             <div className="header-actions">
                 <button className="header-button" title="Refresh" onClick={handleRefresh}>
@@ -49,7 +104,8 @@ export default function Header({ onSettingsClick, onRefresh }: HeaderProps) {
                 </button>
 
                 <div className="header-user">
-                    <span className="user-email">{accounts[0]?.email || 'Not connected'}</span>
+                    <span className="user-label">Connected account</span>
+                    <span className="user-email">{account?.email || 'Not connected'}</span>
                     <button className="header-button" onClick={handleLogout} title="Logout">
                         <LogOut size={18} />
                     </button>

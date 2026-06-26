@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeft, Trash2, Reply, Forward, Download } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Trash2, Reply, Forward, Download } from 'lucide-react'
 import DOMPurify from 'isomorphic-dompurify'
 import { getEmail, deleteEmail, downloadAttachment } from '../../api/emails'
 import SecurityBadge from '../Security/SecurityBadge'
@@ -103,39 +103,44 @@ export default function EmailView() {
             <div className="email-view-content">
                 <div className="email-view-header">
                     <div className="email-view-title">
-                        <h1>{email.subject}</h1>
-                        <SecurityBadge level={email.security_level} size="large" showLabel />
-                        {email.ai_security_score !== undefined && email.ai_security_score > 50 && (
-                            <div className="ai-warning" style={{ color: '#ff4444', marginLeft: '1rem', fontWeight: 'bold' }} title={email.ai_security_reasons?.join('\n')}>
-                                ⚠️ AI Threat Score: {email.ai_security_score}%
-                            </div>
-                        )}
+                        <div className="email-view-title-block">
+                            <span className="email-view-kicker">{folder} message</span>
+                            <h1>{email.subject}</h1>
+                        </div>
+
+                        <div className="email-view-badges">
+                            <SecurityBadge level={email.security_level} size="large" showLabel />
+                            {email.ai_security_score !== undefined && email.ai_security_score > 50 && (
+                                <div className="ai-warning" title={email.ai_security_reasons?.join('\n')}>
+                                    <AlertTriangle size={16} />
+                                    <span>AI threat score {email.ai_security_score}%</span>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="email-meta">
                         <div className="email-meta-row">
-                            <span className="meta-label">From:</span>
+                            <span className="meta-label">From</span>
                             <span className="meta-value">{email.from}</span>
                         </div>
                         <div className="email-meta-row">
-                            <span className="meta-label">To:</span>
+                            <span className="meta-label">To</span>
                             <span className="meta-value">{email.to.join(', ')}</span>
                         </div>
                         {email.cc && email.cc.length > 0 && (
                             <div className="email-meta-row">
-                                <span className="meta-label">Cc:</span>
+                                <span className="meta-label">Cc</span>
                                 <span className="meta-value">{email.cc.join(', ')}</span>
                             </div>
                         )}
                         <div className="email-meta-row">
-                            <span className="meta-label">Date:</span>
-                            <span className="meta-value">
-                                {new Date(email.received_at).toLocaleString()}
-                            </span>
+                            <span className="meta-label">Received</span>
+                            <span className="meta-value">{new Date(email.received_at).toLocaleString()}</span>
                         </div>
                         {email.key_id && (
                             <div className="email-meta-row">
-                                <span className="meta-label">Key ID:</span>
+                                <span className="meta-label">Key ID</span>
                                 <span className="meta-value key-id">{email.key_id}</span>
                             </div>
                         )}

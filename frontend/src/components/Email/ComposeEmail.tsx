@@ -4,7 +4,7 @@ import { Send, X, Paperclip } from 'lucide-react'
 import { sendEmail } from '../../api/emails'
 import type { SendEmailForm } from '../../api/emails'
 import SecurityLevelSelector from '../Security/SecurityLevelSelector'
-import type { SecurityLevel } from '../../types/email'
+import { SECURITY_LEVELS, type SecurityLevel } from '../../types/email'
 import { useToast } from '../Toast/Toast'
 import './ComposeEmail.css'
 
@@ -19,10 +19,12 @@ export default function ComposeEmail() {
     const [securityLevel, setSecurityLevel] = useState<SecurityLevel>(2)
     const [isSending, setIsSending] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const selectedSecurity = SECURITY_LEVELS[securityLevel]
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files) {
-            setAttachments(prev => [...prev, ...Array.from(e.target.files!)])
+        const files = e.target.files
+        if (files) {
+            setAttachments(prev => [...prev, ...Array.from(files)])
         }
     }
 
@@ -57,7 +59,7 @@ export default function ComposeEmail() {
                 subject,
                 body,
                 security_level: securityLevel,
-                attachments: attachments,
+                attachments,
             }
 
             const result = await sendEmail(request)
@@ -89,7 +91,11 @@ export default function ComposeEmail() {
     return (
         <div className="compose">
             <div className="compose-header">
-                <h2>New Message</h2>
+                <div className="compose-header-copy">
+                    <span className="compose-kicker">Secure draft</span>
+                    <h2>Compose a protected message</h2>
+                    <p>Choose recipients, set the protection level, and send with full delivery context.</p>
+                </div>
                 <div className="compose-actions">
                     <label className="compose-button attach">
                         <Paperclip size={18} />
@@ -125,80 +131,100 @@ export default function ComposeEmail() {
                 </div>
             )}
 
-            <div className="compose-form">
-                <div className="form-row">
-                    <label>To:</label>
-                    <input
-                        type="text"
-                        value={to}
-                        onChange={(e) => setTo(e.target.value)}
-                        placeholder="recipient@example.com"
-                    />
-                </div>
-
-                <div className="form-row">
-                    <label>Cc:</label>
-                    <input
-                        type="text"
-                        value={cc}
-                        onChange={(e) => setCc(e.target.value)}
-                        placeholder="cc@example.com (optional)"
-                    />
-                </div>
-
-                <div className="form-row">
-                    <label>Subject:</label>
-                    <input
-                        type="text"
-                        value={subject}
-                        onChange={(e) => setSubject(e.target.value)}
-                        placeholder="Email subject"
-                    />
-                </div>
-
-                <div className="form-row security-row">
-                    <label>Security:</label>
-                    <SecurityLevelSelector
-                        value={securityLevel}
-                        onChange={setSecurityLevel}
-                    />
-                </div>
-
-                <div className="form-row body-row">
-                    <textarea
-                        value={body}
-                        onChange={(e) => setBody(e.target.value)}
-                        placeholder="Write your message..."
-                        rows={15}
-                    />
-                </div>
-
-                {attachments.length > 0 && (
-                    <div className="attachments-list">
-                        {attachments.map((file, i) => (
-                            <div key={i} className="attachment-chip">
-                                <span className="attachment-name">{file.name}</span>
-                                <span className="attachment-size">({(file.size / 1024).toFixed(1)} KB)</span>
-                                <button onClick={() => removeAttachment(i)} className="remove-attachment">
-                                    <X size={14} />
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-                )}
-
-                <div className="form-row attachments-row">
-                    <label className="attach-button">
-                        <Paperclip size={16} />
-                        <span>Attach files</span>
+            <div className="compose-workspace">
+                <div className="compose-form">
+                    <div className="form-row">
+                        <label>To</label>
                         <input
-                            type="file"
-                            multiple
-                            onChange={handleFileSelect}
-                            style={{ display: 'none' }}
+                            type="text"
+                            value={to}
+                            onChange={(e) => setTo(e.target.value)}
+                            placeholder="recipient@example.com"
                         />
-                    </label>
+                    </div>
+
+                    <div className="form-row">
+                        <label>Cc</label>
+                        <input
+                            type="text"
+                            value={cc}
+                            onChange={(e) => setCc(e.target.value)}
+                            placeholder="cc@example.com (optional)"
+                        />
+                    </div>
+
+                    <div className="form-row">
+                        <label>Subject</label>
+                        <input
+                            type="text"
+                            value={subject}
+                            onChange={(e) => setSubject(e.target.value)}
+                            placeholder="Email subject"
+                        />
+                    </div>
+
+                    <div className="form-row security-row">
+                        <label>Security</label>
+                        <SecurityLevelSelector
+                            value={securityLevel}
+                            onChange={setSecurityLevel}
+                        />
+                    </div>
+
+                    <div className="form-row body-row">
+                        <textarea
+                            value={body}
+                            onChange={(e) => setBody(e.target.value)}
+                            placeholder="Write your message..."
+                            rows={15}
+                        />
+                    </div>
+
+                    {attachments.length > 0 && (
+                        <div className="attachments-list">
+                            {attachments.map((file, i) => (
+                                <div key={i} className="attachment-chip">
+                                    <span className="attachment-name">{file.name}</span>
+                                    <span className="attachment-size">({(file.size / 1024).toFixed(1)} KB)</span>
+                                    <button onClick={() => removeAttachment(i)} className="remove-attachment">
+                                        <X size={14} />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="form-row attachments-row">
+                        <label className="attach-button">
+                            <Paperclip size={16} />
+                            <span>Attach files</span>
+                            <input
+                                type="file"
+                                multiple
+                                onChange={handleFileSelect}
+                                style={{ display: 'none' }}
+                            />
+                        </label>
+                    </div>
                 </div>
+
+                <aside className="compose-sidebar">
+                    <div className="compose-side-card">
+                        <span className="compose-side-label">Selected protection</span>
+                        <strong>{selectedSecurity.name}</strong>
+                        <p>{selectedSecurity.description}</p>
+                    </div>
+                    <div className="compose-side-card">
+                        <span className="compose-side-label">Attachments</span>
+                        <strong>{attachments.length}</strong>
+                        <p>{attachments.length === 1 ? 'file attached' : 'files attached'} to this draft.</p>
+                    </div>
+                    <div className="compose-side-card">
+                        <span className="compose-side-label">Delivery note</span>
+                        <strong>{selectedSecurity.quantum_safe ? 'Quantum-safe capable' : 'Standard protected delivery'}</strong>
+                        <p>Review recipients carefully before sending protected content to external accounts.</p>
+                    </div>
+                </aside>
             </div>
         </div>
     )

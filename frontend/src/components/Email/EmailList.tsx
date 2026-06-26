@@ -11,6 +11,7 @@ interface Props {
 export default function EmailList({ folder }: Props) {
     const navigate = useNavigate()
     const { emails, total, isLoading, error, hasMore, loadMore, refresh } = useEmails(folder)
+    const folderDetails = getFolderDetails(folder)
 
     if (isLoading && emails.length === 0) {
         return (
@@ -42,8 +43,22 @@ export default function EmailList({ folder }: Props) {
 
     return (
         <div className="email-list">
+            <div className="email-list-hero">
+                <div>
+                    <span className="email-list-kicker">{folderDetails.kicker}</span>
+                    <h2>{folderDetails.title}</h2>
+                    <p>{folderDetails.description}</p>
+                </div>
+                <div className="email-list-summary">
+                    <span className="summary-label">Mailbox sync</span>
+                    <strong>{total} {total === 1 ? 'message' : 'messages'}</strong>
+                    <p>{folderDetails.summary}</p>
+                </div>
+            </div>
+
             <div className="email-list-header">
-                <span className="email-count">{total} emails</span>
+                <span className="email-count">{total} secure records in this view</span>
+                <button className="email-list-refresh" onClick={refresh}>Refresh</button>
             </div>
 
             <div className="email-items">
@@ -90,6 +105,32 @@ export default function EmailList({ folder }: Props) {
             )}
         </div>
     )
+}
+
+function getFolderDetails(folder: string) {
+    switch (folder.toUpperCase()) {
+        case 'SENT':
+            return {
+                kicker: 'Delivery history',
+                title: 'Sent messages',
+                description: 'Review outbound mail, encryption choices, and delivery-ready content.',
+                summary: 'Every send action stays visible with its applied protection level.',
+            }
+        case 'DRAFTS':
+            return {
+                kicker: 'Draft workspace',
+                title: 'Drafts',
+                description: 'Keep unfinished secure messages close until they are ready to send.',
+                summary: 'Drafts preserve your work while you refine recipients, content, and security.',
+            }
+        default:
+            return {
+                kicker: 'Protected inbox',
+                title: 'Inbox',
+                description: 'Monitor newly received conversations with their trust and security context.',
+                summary: 'Unread mail stays highlighted so protected conversations are easy to triage.',
+            }
+    }
 }
 
 function formatDate(dateStr: string): string {

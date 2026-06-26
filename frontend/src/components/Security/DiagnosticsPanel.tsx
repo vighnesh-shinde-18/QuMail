@@ -82,10 +82,10 @@ export default function DiagnosticsPanel() {
 
     function getSecurityLevelIcon(level: number): string {
         switch (level) {
-            case 1: return '🔐'
-            case 2: return '🛡️'
-            case 3: return '⚛️'
-            default: return '📧'
+            case 1: return 'L1'
+            case 2: return 'L2'
+            case 3: return 'L3'
+            default: return 'L4'
         }
     }
 
@@ -164,7 +164,6 @@ export default function DiagnosticsPanel() {
                             />
                         ))}
 
-                        {/* Show pending test placeholders */}
                         {isRunning && pendingTests.slice(completedCount).map((testId, index) => (
                             <PendingCard key={`pending-${index}`} testId={testId} />
                         ))}
@@ -216,10 +215,10 @@ function PendingCard({ testId }: { testId: string }) {
     }
 
     const testIcons: Record<string, string> = {
-        otp: '🔐',
-        aes: '🛡️',
-        pqc: '⚛️',
-        attachment: '📎',
+        otp: 'L1',
+        aes: 'L2',
+        pqc: 'L3',
+        attachment: 'ATT',
     }
 
     return (

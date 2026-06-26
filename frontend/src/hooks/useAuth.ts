@@ -20,7 +20,6 @@ export function useAuth() {
     })
 
     const checkAuth = useCallback(async () => {
-        // If user explicitly logged out, don't auto-authenticate
         if (localStorage.getItem('qumail_logged_out') === 'true') {
             setState({
                 isAuthenticated: false,
@@ -73,14 +72,10 @@ export function useAuth() {
         }
     }, [])
 
-    const login = useCallback(async (provider: 'gmail' | 'yahoo' = 'gmail') => {
+    const login = useCallback(async () => {
         localStorage.removeItem('qumail_logged_out')
         try {
-            const endpoint = provider === 'yahoo'
-                ? '/api/v1/auth/oauth/yahoo/init'
-                : '/api/v1/auth/oauth/gmail/init'
-
-            const response = await fetch(endpoint, {
+            const response = await fetch('/api/v1/auth/oauth/gmail/init', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
             })

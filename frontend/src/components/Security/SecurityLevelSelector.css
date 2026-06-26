@@ -1,129 +1,66 @@
-/* ============================================
-   SECURITY LEVEL SELECTOR
-   Dark: Gradient-bordered buttons with glow
-   Light: Card-style buttons with color accents
-   ============================================ */
-
 .security-selector {
     display: flex;
-    gap: 0.625rem;
     flex-wrap: wrap;
+    gap: 0.65rem;
 }
 
-/* ============================================
-   LEVEL OPTION BUTTON
-   ============================================ */
 .level-option {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.625rem 0.875rem;
-    background: var(--color-bg-tertiary);
+    gap: 0.55rem;
+    padding: 0.72rem 0.9rem;
+    border-radius: var(--radius-full);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    color: var(--color-text-secondary);
-    font-size: 0.8rem;
-    transition: all var(--transition-fast);
-    cursor: pointer;
-}
-
-body.theme-light .level-option {
     background: var(--color-bg-secondary);
-    box-shadow: var(--shadow-sm);
+    color: var(--color-text-secondary);
+    font-size: 0.84rem;
+    transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
 }
 
 .level-option:hover:not(.disabled):not(.selected) {
+    transform: translateY(-1px);
+    border-color: var(--color-border-hover);
     background: var(--color-bg-hover);
     color: var(--color-text-primary);
-    border-color: var(--color-border-hover);
-    transform: translateY(-1px);
 }
 
-/* ============================================
-   SELECTED STATES
-   ============================================ */
 .level-option.selected {
-    border-width: 2px;
-    font-weight: 600;
+    color: var(--color-text-primary);
+    font-weight: 700;
 }
 
-/* Level 1 - OTP */
 .level-option.selected.level-1 {
     background: var(--color-security-1-bg);
-    border-color: var(--color-security-1);
-    color: var(--color-security-1);
+    border-color: rgba(154, 230, 180, 0.28);
 }
 
-body.theme-dark .level-option.selected.level-1 {
-    box-shadow: 0 0 16px var(--color-security-1-glow);
-}
-
-/* Level 2 - AES + QKD */
 .level-option.selected.level-2 {
     background: var(--color-security-2-bg);
-    border-color: var(--color-security-2);
-    color: var(--color-security-2);
+    border-color: rgba(99, 179, 237, 0.28);
 }
 
-body.theme-dark .level-option.selected.level-2 {
-    box-shadow: 0 0 16px var(--color-security-2-glow);
-}
-
-/* Level 3 - PQC */
 .level-option.selected.level-3 {
     background: var(--color-security-3-bg);
-    border-color: var(--color-security-3);
-    color: var(--color-security-3);
+    border-color: rgba(246, 173, 85, 0.28);
 }
 
-body.theme-dark .level-option.selected.level-3 {
-    box-shadow: 0 0 16px var(--color-security-3-glow);
-}
-
-/* Level 4 - No Security */
 .level-option.selected.level-4 {
     background: var(--color-security-4-bg);
-    border-color: var(--color-security-4);
-    color: var(--color-security-4);
+    border-color: rgba(144, 164, 181, 0.28);
 }
 
-/* ============================================
-   DISABLED STATE
-   ============================================ */
 .level-option.disabled {
-    opacity: 0.4;
+    opacity: 0.42;
     cursor: not-allowed;
-    transform: none !important;
 }
 
-/* ============================================
-   LEVEL ELEMENTS
-   ============================================ */
-.level-icon {
-    font-size: 1.1rem;
-}
-
-.level-name {
-    font-weight: 500;
-}
-
-/* Quantum Badge */
 .quantum-badge {
-    padding: 0.2rem 0.5rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.6rem;
-    font-weight: 700;
+    padding: 0.18rem 0.45rem;
+    border-radius: var(--radius-full);
+    background: rgba(79, 209, 197, 0.12);
+    color: var(--color-accent-primary);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-}
-
-body.theme-dark .quantum-badge {
-    background: rgba(0, 255, 136, 0.2);
-    color: var(--color-security-1);
-    box-shadow: 0 0 8px var(--color-security-1-glow);
-}
-
-body.theme-light .quantum-badge {
-    background: rgba(5, 150, 105, 0.15);
-    color: var(--color-security-1);
 }

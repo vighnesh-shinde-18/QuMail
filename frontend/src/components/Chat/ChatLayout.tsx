@@ -9,11 +9,12 @@ import './ChatLayout.css'
 export default function ChatLayout() {
     const [sessions, setSessions] = useState<ChatSession[]>([])
     const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
+    const [newPeerId, setNewPeerId] = useState('')
+    const [isCreating, setIsCreating] = useState(false)
     const { addToast } = useToast()
 
     useEffect(() => {
         loadSessions()
-        // Poll for new sessions every 5 seconds
         const interval = setInterval(loadSessions, 5000)
         return () => clearInterval(interval)
     }, [])
@@ -28,19 +29,23 @@ export default function ChatLayout() {
     }
 
     async function handleNewChat() {
-        const peerId = prompt('Enter recipient email address:')
+        const peerId = newPeerId.trim()
         if (!peerId) return
 
         try {
+            setIsCreating(true)
             const newSession = await createSession({
                 peer_id: peerId,
-                security_level: 2 // Default to AES
+                security_level: 2,
             })
             setSessions(prev => [newSession, ...prev])
             setSelectedSessionId(newSession.id)
+            setNewPeerId('')
             addToast('Chat started', 'success')
         } catch (error) {
             addToast('Failed to start chat', 'error')
+        } finally {
+            setIsCreating(false)
         }
     }
 
@@ -48,9 +53,33 @@ export default function ChatLayout() {
         <div className="chat-layout">
             <div className="chat-sidebar">
                 <div className="chat-sidebar-header">
-                    <h2>Chats</h2>
-                    <button onClick={handleNewChat} className="new-chat-btn">+</button>
+                    <div>
+                        <span className="chat-kicker">Secure messaging</span>
+                        <h2>Conversations</h2>
+                    </div>
                 </div>
+
+                <div className="chat-create-card">
+                    <label className="chat-create-label" htmlFor="chat-peer-id">Start a new session</label>
+                    <div className="chat-create-row">
+                        <input
+                            id="chat-peer-id"
+                            type="email"
+                            value={newPeerId}
+                            onChange={(e) => setNewPeerId(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleNewChat()}
+                            placeholder="recipient@example.com"
+                        />
+                        <button
+                            onClick={handleNewChat}
+                            className="new-chat-btn"
+                            disabled={isCreating || !newPeerId.trim()}
+                        >
+                            {isCreating ? '...' : 'Start'}
+                        </button>
+                    </div>
+                </div>
+
                 <ChatList
                     sessions={sessions}
                     selectedId={selectedSessionId}
@@ -62,7 +91,11 @@ export default function ChatLayout() {
                     <ChatWindow sessionId={selectedSessionId} />
                 ) : (
                     <div className="chat-placeholder">
-                        <p>Select a conversation to start chatting securely.</p>
+                        <div className="chat-placeholder-card">
+                            <span className="chat-kicker">Encrypted channel</span>
+                            <h3>Select a conversation</h3>
+                            <p>Choose an existing session or create a new secure chat to begin protected messaging.</p>
+                        </div>
                     </div>
                 )}
             </div>
